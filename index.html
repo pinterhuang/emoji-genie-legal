@@ -137,10 +137,10 @@
 
 <header>
     <h1>表情精靈 隱私權政策</h1>
-    <p class="updated">最後更新日期：2026-04-27</p>
+    <p class="updated">最後更新日期：2026-11-07</p>
 </header>
 
-<p>阪誠網通有限公司（統一編號：53294665，以下簡稱「我們」）開發、維護「表情精靈」Android 應用程式（以下簡稱「本 App」）。本政策說明本 App 如何處理您的資料。</p>
+<p>阪誠網通有限公司（統一編號：53294665，以下簡稱「我們」）開發、維護「表情精靈」iOS 與 Android 應用程式（以下簡稱「本 App」）。本政策說明本 App 如何處理您的資料。</p>
 
 <h2>一、我們不收集的資料</h2>
 <p>我們<strong>不收集</strong>下列任何資料：</p>
@@ -173,7 +173,8 @@
     <li><strong>本 App 本身不會將您的資料上傳到任何伺服器</strong>；資料是否上傳到雲端、上傳到哪個雲端，完全由您透過系統選擇器決定，並受該雲端服務的隱私權條款約束</li>
 </ul>
 
-<h2>四、網路存取（限 Pro 顏文字定期更新）</h2>
+<h2>四、網路存取</h2>
+<h3>（一）Pro 顏文字定期更新</h3>
 <p>Pro 訂購者啟用「顏文字定期更新」時，本 App 會：</p>
 <ul>
     <li>從公開 CDN（jsDelivr）下載一份<strong>純文字</strong> JSON 檔案，內容為新增的顏文字資料</li>
@@ -181,7 +182,16 @@
     <li>下載伺服器（jsDelivr / Cloudflare）可能依其政策記錄一般 HTTP 請求 metadata（IP、時間戳、User-Agent），這部分受該服務的政策約束</li>
     <li>您可隨時在 App 設定關閉自動更新</li>
 </ul>
-<p>免費版<strong>完全無網路存取</strong>。</p>
+<h3>（二）手寫輸入（Google ML Kit）</h3>
+<p>「手寫」輸入使用 Google ML Kit 數位墨水辨識（Digital Ink Recognition）：</p>
+<ul>
+    <li>筆跡辨識<strong>完全在您的裝置上進行</strong>，您寫的字與輸入的內容<strong>不會</strong>傳送給 Google 或我們</li>
+    <li>第一次使用手寫時，會從 Google 伺服器（dl.google.com）下載一次繁體中文辨識模型（約 17 MB），之後不需網路</li>
+    <li>依 <a href="https://developers.google.com/ml-kit/terms">ML Kit 服務條款</a>，ML Kit 會傳送 API 效能與使用統計給 Google，用於診斷與分析，內容包括：裝置資訊（如機型、作業系統版本）、App 資訊（套件名稱、版本）、每次安裝產生的識別碼（不用於識別使用者或裝置）、效能數據、API 設定、使用的辨識語言、事件類型與錯誤代碼。這些資料以 HTTPS 加密傳輸，Google 表示不會轉移給第三方（<a href="https://developers.google.com/ml-kit/android-data-disclosure">Android 說明</a>、<a href="https://developers.google.com/ml-kit/ios-data-disclosure">iOS 說明</a>）</li>
+    <li>iOS 版需要為鍵盤開啟「允許完整取用」才能下載手寫模型；完整取用僅用於下載模型，本 App 不會傳送您輸入的任何內容</li>
+    <li>不使用手寫功能時，上述下載與使用統計都不會發生</li>
+</ul>
+<p>除上述兩項外，本 App <strong>不會發出任何網路請求</strong>。</p>
 
 <h2>五、Google Play 內購（一次性買斷 Pro）</h2>
 <p>本 App 透過 Google Play Billing 提供一次性買斷的 Pro 升級。當您購買時：</p>
@@ -210,7 +220,9 @@
     </thead>
     <tbody>
         <tr><td><code>BIND_INPUT_METHOD</code></td><td>註冊為系統輸入法</td><td>必需（核心功能）</td></tr>
-        <tr><td><code>INTERNET</code></td><td>Pro 顏文字定期更新（從 jsDelivr 下載 JSON）；免費版不會發出任何網路請求</td><td>僅 Pro 用戶啟用更新時使用</td></tr>
+        <tr><td><code>INTERNET</code></td><td>Pro 顏文字定期更新（從 jsDelivr 下載 JSON）；手寫輸入第一次使用時下載辨識模型，以及 ML Kit 使用統計（見第四節）</td><td>僅在使用上述功能時</td></tr>
+        <tr><td><code>ACCESS_NETWORK_STATE</code></td><td>Google ML Kit 下載手寫模型前檢查網路狀態</td><td>由 ML Kit 宣告</td></tr>
+        <tr><td><code>WAKE_LOCK</code>、<code>RECEIVE_BOOT_COMPLETED</code>、<code>FOREGROUND_SERVICE</code></td><td>Google ML Kit 內含的系統工作排程元件（AndroidX WorkManager）所宣告，用於排程模型下載等背景工作；本 App 不會自行使用</td><td>由 ML Kit 宣告</td></tr>
         <tr><td><code>VIBRATE</code></td><td>按鍵觸覺回饋</td><td>可在設定中關閉</td></tr>
         <tr><td><code>com.android.vending.BILLING</code></td><td>Google Play 內購結帳</td><td>必需（Pro 升級流程）</td></tr>
     </tbody>
@@ -227,18 +239,19 @@
 <p>自訂小圖功能透過系統相簿選擇器（<code>ACTION_GET_CONTENT</code>）讓您挑選圖片，本 App 不直接讀取相簿；您挑選的圖片會被縮圖至 128×128 像素後存入 App 私有目錄。</p>
 
 <h2>八、第三方元件</h2>
-<p>本 App 使用下列開源元件，這些元件本身亦不收集任何使用者資料：</p>
+<p>本 App 使用下列元件；除 Google ML Kit（見第四節）外，這些元件本身不收集任何使用者資料：</p>
 <ul>
     <li><strong>libchewing</strong>（LGPL-2.1-or-later）— 注音輸入引擎，完全離線運作</li>
     <li><strong>AndroidX / Jetpack Compose / Material3</strong>（Apache 2.0）— Google 官方 UI 框架</li>
     <li><strong>Google Play Billing Library</strong>（Google Terms）— 內購結帳 SDK</li>
+    <li><strong>Google ML Kit Digital Ink Recognition</strong>（ML Kit 服務條款）— 手寫辨識，在裝置上執行；會傳送使用統計給 Google（見第四節）</li>
     <li><strong>Coil</strong>（Apache 2.0）— 圖片載入函式庫，僅讀取本機 App 私有目錄圖片</li>
     <li><strong>Kotlin / kotlinx.coroutines / kotlinx.serialization</strong>（Apache 2.0）— Kotlin 官方函式庫</li>
 </ul>
 <p>完整授權聲明可於本 App「設定 → 開源授權」查閱。</p>
 
 <h2>九、兒童隱私</h2>
-<p>本 App 適合所有年齡層使用，不會特別針對 13 歲以下兒童收集資料。事實上，本 App 對任何年齡層皆不收集個人資料。</p>
+<p>本 App 適合所有年齡層使用，不會特別針對 13 歲以下兒童收集資料。除第四節所述、不含輸入內容的 ML Kit 使用統計外，本 App 對任何年齡層皆不收集個人資料。</p>
 
 <h2>十、政策變更</h2>
 <p>如本政策有任何變更，我們將更新本頁面並標示新的「最後更新日期」。重大變更時將透過 App 內通知告知您。</p>
@@ -254,7 +267,7 @@
 
 <div class="english-summary">
     <h2>English Summary</h2>
-    <p><strong>Emoji Genie does not collect, transmit, or store any personal data on remote servers.</strong> All custom kaomojis, stickers, pins, snippets, clipboard history, usage statistics, and preferences are stored exclusively on your device. The optional backup feature exports a JSON file via Storage Access Framework — you choose the destination; the app itself never uploads to any server. The optional Pro feature "weekly kaomoji updates" downloads a public JSON file from jsDelivr CDN with no user identifiers attached. Google Play Billing is used solely for the one-time Pro purchase; payment data is handled entirely by Google. We embed no analytics, advertising, or tracking SDKs.</p>
+    <p><strong>Emoji Genie never sends what you type or write to us or anyone else, and we run no servers that store your data.</strong> All custom kaomojis, stickers, pins, snippets, clipboard history, usage statistics, and preferences are stored exclusively on your device. The optional backup feature exports a JSON file via Storage Access Framework — you choose the destination; the app itself never uploads to any server. The optional Pro feature "weekly kaomoji updates" downloads a public JSON file from jsDelivr CDN with no user identifiers attached. Google Play Billing is used solely for the one-time Pro purchase; payment data is handled entirely by Google. The optional handwriting input uses Google ML Kit: recognition runs on-device, the Traditional Chinese model (~17 MB) is downloaded once from Google, and ML Kit sends Google API performance and usage metrics (device and app info, a per-installation identifier, configured language, error codes) for diagnostics and analytics; on iOS, Full Access is requested only to download that model. We embed no advertising or tracking SDKs.</p>
     <p>For questions, contact <a href="mailto:pinter.tw@gmail.com">pinter.tw@gmail.com</a>.</p>
 </div>
 
